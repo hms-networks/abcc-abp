@@ -744,6 +744,7 @@ ABP_LangType;
 #define ABP_ANB_IA_NETWORK_TIME     19  /* ABCC40 */
 #define ABP_ANB_IA_FW_CUST_VERSION  20  /* ABCC40 */
 #define ABP_ANB_IA_ABIP_LICENSE     21  /* Anybus IP */
+#define ABP_ANB_IA_LED_OVERRIDE     22  /* ABCC40 */
 
 /*------------------------------------------------------------------------------
 **
@@ -772,6 +773,7 @@ ABP_LangType;
 #define ABP_ANB_IA_NETWORK_TIME_DS        ABP_UINT64_SIZEOF          /* ABCC40 */
 #define ABP_ANB_IA_FW_CUST_VERSION_DS     ABP_UINT8_SIZEOF           /* ABCC40 */
 #define ABP_ANB_IA_ABIP_LICENSE_DS        ABP_UINT8_SIZEOF           /* Anybus IP */
+#define ABP_ANB_IA_LED_OVERRIDE_DS        ( ABP_UINT16_SIZEOF + ( 2 * ABP_ANB_LED_SEQUENCE_DS ) ) /* ABCC40 */
 
 /*------------------------------------------------------------------------------
 **
@@ -1640,6 +1642,66 @@ typedef struct ABP_MsgType16 ABP_MsgType;
 #else
 typedef struct ABP_MsgType8 ABP_MsgType;
 #endif
+
+/*------------------------------------------------------------------------------
+**
+** Structure describing one LED sequence of attribute#22: LED override.
+**
+** A sequence is shown as bNumIntervals intervals, MSB first, where each
+** interval lasts bIntervalDuration LED sequence tick periods and its bit in
+** iPatternA/iPatternB tells whether colour A/B is lit. The sequence repeats
+** until the host application ends the override, a new value written to the
+** attribute takes effect immediately.
+**
+** Example of a sequence of 5 countable flashes in colour B, using a 500 ms
+** interval (with a LED sequence tick period of 250 ms):
+**    iPatternA            0x0000  (0000 0000 0000 0000)
+**    iPatternB            0x1550  (0001 0101 0101 0000)
+**    bNumIntervals            12
+**    bIntervalDuration         2
+**
+**------------------------------------------------------------------------------
+*/
+
+ABCC_SYS_PACK_ON
+typedef struct ABP_AnbLedSequenceType
+{
+   UINT16   iPatternA;
+   UINT16   iPatternB;
+   UINT8    bNumIntervals;
+   UINT8    bIntervalDuration;
+}
+PACKED_STRUCT ABP_AnbLedSequenceType;
+ABCC_SYS_PACK_OFF
+
+#define ABP_ANB_LED_SEQUENCE_DS ( ( 2 * ABP_UINT16_SIZEOF ) + ( 2 * ABP_UINT8_SIZEOF ) )
+
+/*------------------------------------------------------------------------------
+**
+** Structure describing attribute#22: LED override.
+**
+** Written by the host application to take over the LEDs handled by the Anybus,
+** with iLedTick as the LED sequence tick period in milliseconds. Writing
+** iLedTick as zero returns the LEDs to the sequences the Anybus wants to show,
+** the sequences of the written value are then ignored.
+**
+** A read always returns the sequences the Anybus wants to show, also while an
+** override is active, which lets the host application reproduce the Anybus
+** indications on LEDs of its own.
+**
+**------------------------------------------------------------------------------
+*/
+
+ABCC_SYS_PACK_ON
+typedef struct ABP_AnbLedOverrideType
+{
+   UINT16                     iLedTick;
+   ABP_AnbLedSequenceType     sLed1;
+   ABP_AnbLedSequenceType     sLed2;
+}
+PACKED_STRUCT ABP_AnbLedOverrideType;
+ABCC_SYS_PACK_OFF
+
 
 /*******************************************************************************
 **

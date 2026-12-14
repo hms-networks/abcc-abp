@@ -38,6 +38,7 @@
 #define ABP_OPCUA_IA_STATUS                  9
 #define ABP_OPCUA_IA_MAX_SESSION_TIMEOUT     10
 #define ABP_OPCUA_IA_MAX_SEC_TOKEN_LIFETIME  11
+#define ABP_OPCUA_IA_VERIFY_CERT_TIME        12
 
 /*------------------------------------------------------------------------------
 ** The data size of the OPC UA instance attributes
@@ -54,6 +55,7 @@
 #define ABP_OPCUA_IA_STATUS_DS                   ( ABP_ENUM_SIZEOF + ABP_UINT8_SIZEOF )
 #define ABP_OPCUA_IA_MAX_SESSION_TIMEOUT_DS      ( ABP_UINT32_SIZEOF )
 #define ABP_OPCUA_IA_MAX_SEC_TOKEN_LIFETIME_DS   ( ABP_UINT32_SIZEOF )
+#define ABP_OPCUA_IA_VERIFY_CERT_TIME_DS         ( ABP_BOOL_SIZEOF )
 
 /*------------------------------------------------------------------------------
 ** Values of Model attribute
